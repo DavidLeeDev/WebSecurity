@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }}</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    .card { max-width: 720px; padding: 24px; border: 1px solid #ccc; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>{{ title }}</h1>
+    <p>{{ message|safe }}</p>
+    <p><a href="{{ back_url }}">대시보드로 돌아가기</a></p>
+  </div>
+</body>
+</html>

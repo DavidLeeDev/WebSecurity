@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }}</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    .card { max-width: 760px; padding: 24px; border: 1px solid #ccc; border-radius: 12px; }
+    code { background: #f3f3f3; padding: 2px 6px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>{{ title }}</h1>
+    <p>이 페이지는 <strong>토큰 없이</strong> 요청을 자동 전송하는 로컬 실습용 시뮬레이션입니다.</p>
+    <p>대상 URL: <code>{{ action_url }}</code></p>
+    <form id="auto-form" action="{{ action_url }}" method="post">
+      <input type="hidden" name="new_email" value="{{ fake_email }}">
+      {% if include_token %}
+      <input type="hidden" name="csrf_token" value="example-token">
+      {% endif %}
+    </form>
+    <p>1초 후 자동 제출됩니다. 개발자 도구 Network 탭을 열어 요청 바디를 확인하세요.</p>
+  </div>
+  <script>
+    setTimeout(function () {
+      document.getElementById('auto-form').submit();
+    }, 1000);
+  </script>
+</body>
+</html>

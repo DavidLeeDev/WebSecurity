@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 5 DOM 출력 방식 비교</title>
+  <style>
+    body { font-family: sans-serif; margin: 24px; line-height: 1.6; }
+    .box { border: 1px solid #ccc; padding: 12px; margin-top: 12px; border-radius: 8px; }
+    code { background: #f4f4f4; padding: 2px 4px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>5주차 실습 자료: DOM 출력 방식 비교</h1>
+  <p>이 예제는 브라우저가 같은 문자열을 어떻게 다르게 표시하는지 보여주기 위한 안전한 학습용 자료입니다.</p>
+  <p>예시 문자열: <code>&lt;b&gt;굵게 표시되는 문장&lt;/b&gt;</code></p>
+
+  <div class="box">
+    <h2>HTML로 해석한 결과</h2>
+    <div id="as-html"></div>
+  </div>
+
+  <div class="box">
+    <h2>문자 그대로 출력한 결과</h2>
+    <div id="as-text"></div>
+  </div>
+
+  <script>
+    const sample = '<b>굵게 표시되는 문장</b>';
+
+    // HTML로 해석되어 표시되는 경우
+    document.getElementById('as-html').innerHTML = sample;
+
+    // 문자 그대로 출력되는 경우
+    document.getElementById('as-text').textContent = sample;
+  </script>
+</body>
+</html>

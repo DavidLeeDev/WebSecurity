@@ -1,0 +1,56 @@
+#!/bin/bash
+
+# 2주차 실습 예제
+# 리눅스 기본 명령어와 파일 권한 관리 연습
+
+echo "=== 현재 작업 경로 확인 ==="
+pwd
+
+echo
+echo "=== 실습용 디렉터리 생성 ==="
+mkdir -p week2_linux_practice
+cd week2_linux_practice || exit
+
+echo
+echo "=== 파일 생성 ==="
+touch note.txt
+echo "Linux permission practice" > note.txt
+
+echo
+echo "=== 파일 목록 확인 ==="
+ls -l
+
+echo
+echo "=== 파일 내용 확인 ==="
+cat note.txt
+
+echo
+echo "=== 스크립트 파일 생성 ==="
+echo '#!/bin/bash' > run.sh
+echo 'echo "Hello, Linux!"' >> run.sh
+
+echo
+echo "=== 권한 변경 전 ==="
+ls -l run.sh
+
+echo
+echo "=== 실행 권한 부여 ==="
+chmod u+x run.sh
+
+echo
+echo "=== 권한 변경 후 ==="
+ls -l run.sh
+
+echo
+echo "=== 스크립트 실행 ==="
+./run.sh
+
+echo
+echo "=== 복사 및 이동 실습 ==="
+cp note.txt note_backup.txt
+mkdir -p backup
+mv note_backup.txt backup/
+
+echo
+echo "=== 최종 디렉터리 구조 ==="
+find . -maxdepth 2

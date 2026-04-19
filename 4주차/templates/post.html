@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}게시글 보기{% endblock %}
+{% block content %}
+<article>
+    <h2>{{ post['title'] }}</h2>
+    <p class="meta">작성자: {{ post['username'] }} / {{ post['created_at'] }}</p>
+    <div class="post-content">{{ post['content'] }}</div>
+</article>
+{% endblock %}

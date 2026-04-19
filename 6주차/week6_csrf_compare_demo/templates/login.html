@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>CSRF 실습 로그인</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    .card { max-width: 640px; padding: 24px; border: 1px solid #ccc; border-radius: 12px; }
+    input, button { padding: 10px; margin-top: 8px; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>CSRF 실습 로그인</h1>
+    <p>로컬 실습용 페이지입니다. 사용자 이름만 입력하면 세션과 토큰이 생성됩니다.</p>
+    <form method="post">
+      <label for="username">사용자 이름</label>
+      <input id="username" name="username" value="student">
+      <button type="submit">로그인</button>
+    </form>
+  </div>
+</body>
+</html>

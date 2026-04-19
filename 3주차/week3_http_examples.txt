@@ -1,0 +1,39 @@
+HTTP 요청/응답
+
+1. GET 요청 예시
+GET /profile HTTP/1.1
+Host: example.local
+User-Agent: Mozilla/5.0
+Accept: text/html
+Cookie: session=abc123
+
+설명:
+- 클라이언트(브라우저)가 /profile 경로의 페이지를 요청한다.
+- Cookie 헤더에 세션 식별자가 포함될 수 있다.
+
+2. 서버 응답 예시
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=UTF-8
+Set-Cookie: theme=dark; Path=/; HttpOnly; SameSite=Lax
+
+<html>
+  <body>
+    <h1>사용자 프로필</h1>
+  </body>
+</html>
+
+설명:
+- 서버는 200 OK 상태코드와 함께 HTML 문서를 응답한다.
+- Set-Cookie 헤더를 통해 브라우저에 쿠키를 저장하게 할 수 있다.
+
+3. 로그인 POST 요청 예시
+POST /login HTTP/1.1
+Host: example.local
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 21
+
+username=student01
+
+설명:
+- 로그인 폼에서 입력한 값이 본문(body)에 담겨 서버로 전송된다.
+- 서버는 로그인 성공 후 세션 값을 생성하거나 갱신할 수 있다.
