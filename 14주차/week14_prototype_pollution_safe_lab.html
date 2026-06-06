@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>14주차 Prototype Pollution 안전 비교 실습</title>
+<style>
+:root {
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --line: #d9dee8;
+  --accent: #334155;
+  --soft: #eef2f7;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+header {
+  background: linear-gradient(135deg, #111827, #334155);
+  color: white;
+  padding: 34px 42px;
+}
+header h1 { margin: 0 0 8px; font-size: 28px; }
+header p { margin: 0; color: #dbeafe; }
+main { max-width: 1100px; margin: 28px auto; padding: 0 20px 40px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  margin: 18px 0;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.kpi {
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid #dbe2ec;
+}
+.kpi strong { display:block; font-size: 18px; margin-bottom: 6px; }
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 12px;
+  margin: 2px 4px 2px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 14px;
+}
+th, td {
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  vertical-align: top;
+}
+th { background: #f1f5f9; text-align: left; }
+pre, code {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 2px 5px;
+}
+pre { padding: 12px; overflow: auto; }
+button, input, select, textarea {
+  font: inherit;
+}
+button {
+  background: #334155;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+button.secondary { background: #64748b; }
+textarea, input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: white;
+}
+.result {
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  min-height: 60px;
+}
+.ok { color: #166534; font-weight: 600; }
+.warn { color: #92400e; font-weight: 600; }
+.block { color: #991b1b; font-weight: 600; }
+.small { color: var(--muted); font-size: 13px; }
+@media (max-width: 800px) {
+  .grid, .grid2 { grid-template-columns: 1fr; }
+  header { padding: 26px 24px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Prototype Pollution 안전 비교 실습</h1>
+  <p>객체 병합 과정에서 위험 키를 어떻게 탐지하고 차단해야 하는지 확인하는 로컬 시뮬레이션</p>
+</header>
+<main>
+  <section class="card">
+    <h2>실습 설명</h2>
+    <p>Prototype Pollution은 자바스크립트 객체 병합 과정에서 특수 키가 안전하게 처리되지 않을 때 발생할 수 있다. 이 실습은 실제 전역 객체를 오염시키지 않고, <strong>위험 키 탐지와 안전 병합</strong> 과정을 보여주는 학습용 자료이다.</p>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>입력 JSON</h2>
+      <textarea id="jsonInput" rows="9">{
+  "theme": "dark",
+  "pageSize": 20,
+  "__proto__": {
+    "isAdmin": true
+  }
+}</textarea>
+      <p><button onclick="runMerge()">검사 및 병합 실행</button> <button class="secondary" onclick="loadSafe()">안전 예시</button> <button class="secondary" onclick="loadRisky()">위험 키 예시</button></p>
+    </div>
+    <div class="card">
+      <h2>검사 결과</h2>
+      <div id="result" class="result">아직 실행하지 않음</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>병합 결과 로그</h2>
+    <pre id="mergeLog">대기 중</pre>
+  </section>
+
+  <section class="card">
+    <h2>방어 원칙</h2>
+    <ul>
+      <li><code>__proto__</code>, <code>constructor</code>, <code>prototype</code> 같은 위험 키를 차단한다.</li>
+      <li>사용자 입력 객체를 무제한으로 깊은 병합하지 않는다.</li>
+      <li>허용된 설정 키만 받는 allow-list 방식을 적용한다.</li>
+      <li>가능하면 <code>Object.create(null)</code> 같은 안전한 객체 생성 방식을 검토한다.</li>
+    </ul>
+  </section>
+</main>
+<script>
+const allowedKeys = new Set(["theme", "pageSize", "language", "layout"]);
+const dangerousKeys = new Set(["__proto__", "constructor", "prototype"]);
+function findDangerousKeys(obj, path = []) {
+  let found = [];
+  if (!obj || typeof obj !== "object") return found;
+  for (const key of Object.keys(obj)) {
+    const now = path.concat(key);
+    if (dangerousKeys.has(key)) found.push(now.join("."));
+    found = found.concat(findDangerousKeys(obj[key], now));
+  }
+  return found;
+}
+function safeMerge(base, input) {
+  const output = {...base};
+  const accepted = [];
+  const rejected = [];
+  for (const [key, value] of Object.entries(input)) {
+    if (dangerousKeys.has(key)) {
+      rejected.push(`${key}: 위험 키 차단`);
+      continue;
+    }
+    if (!allowedKeys.has(key)) {
+      rejected.push(`${key}: 허용되지 않은 설정 키`);
+      continue;
+    }
+    output[key] = value;
+    accepted.push(key);
+  }
+  return { output, accepted, rejected };
+}
+function runMerge() {
+  const raw = document.getElementById("jsonInput").value;
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (e) {
+    document.getElementById("result").innerHTML = `<span class="block">JSON 파싱 오류:</span> ${e.message}`;
+    return;
+  }
+  const dangerous = findDangerousKeys(parsed);
+  const base = { theme: "light", pageSize: 10, language: "ko" };
+  const merged = safeMerge(base, parsed);
+  document.getElementById("result").innerHTML =
+    dangerous.length
+      ? `<span class="block">위험 키 탐지:</span> ${dangerous.join(", ")}<br>안전 병합에서는 해당 키를 차단함`
+      : `<span class="ok">위험 키 없음</span><br>허용된 설정만 병합 가능`;
+  document.getElementById("mergeLog").textContent = JSON.stringify({
+    기본설정: base,
+    허용된키: merged.accepted,
+    차단된키: merged.rejected,
+    최종설정: merged.output
+  }, null, 2);
+}
+function loadSafe() {
+  document.getElementById("jsonInput").value = JSON.stringify({
+    theme: "dark",
+    pageSize: 30,
+    language: "ko"
+  }, null, 2);
+}
+function loadRisky() {
+  document.getElementById("jsonInput").value = '{\n  "theme": "dark",\n  "pageSize": 20,\n  "__proto__": {\n    "isAdmin": true\n  }\n}';
+}
+</script>
+</body>
+</html>

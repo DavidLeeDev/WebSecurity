@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>14주차 최신 웹 취약점 트렌드 및 고급 기법 학습</title>
+<style>
+:root {
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --line: #d9dee8;
+  --accent: #334155;
+  --soft: #eef2f7;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+header {
+  background: linear-gradient(135deg, #111827, #334155);
+  color: white;
+  padding: 34px 42px;
+}
+header h1 { margin: 0 0 8px; font-size: 28px; }
+header p { margin: 0; color: #dbeafe; }
+main { max-width: 1100px; margin: 28px auto; padding: 0 20px 40px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  margin: 18px 0;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.kpi {
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid #dbe2ec;
+}
+.kpi strong { display:block; font-size: 18px; margin-bottom: 6px; }
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 12px;
+  margin: 2px 4px 2px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 14px;
+}
+th, td {
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  vertical-align: top;
+}
+th { background: #f1f5f9; text-align: left; }
+pre, code {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 2px 5px;
+}
+pre { padding: 12px; overflow: auto; }
+button, input, select, textarea {
+  font: inherit;
+}
+button {
+  background: #334155;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+button.secondary { background: #64748b; }
+textarea, input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: white;
+}
+.result {
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  min-height: 60px;
+}
+.ok { color: #166534; font-weight: 600; }
+.warn { color: #92400e; font-weight: 600; }
+.block { color: #991b1b; font-weight: 600; }
+.small { color: var(--muted); font-size: 13px; }
+@media (max-width: 800px) {
+  .grid, .grid2 { grid-template-columns: 1fr; }
+  header { padding: 26px 24px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>14주차: 최신 웹 취약점 트렌드 및 고급 기법 학습</h1>
+  <p>웹 취약점 흐름을 최신 위험 분류, API 보안, DOM/JavaScript 취약점, 요청 처리 구조, 방어 관점으로 정리한 학습 대시보드</p>
+</header>
+<main>
+  <section class="grid">
+    <div class="kpi"><strong>학습 초점 1</strong>최신 웹 위험 분류와 API 보안 위험을 기준으로 현재 웹 보안 흐름을 정리</div>
+    <div class="kpi"><strong>학습 초점 2</strong>DOM Clobbering, Prototype Pollution, Request Smuggling 등 고급 주제의 원리 파악</div>
+    <div class="kpi"><strong>학습 초점 3</strong>공격 기법 암기보다 방어 설계, 검증 기준, 증거 정리 중심의 포트폴리오화</div>
+  </section>
+
+  <section class="card">
+    <h2>최신 웹 취약점 트렌드 요약</h2>
+    <p>14주차는 앞선 주차에서 배운 XSS, CSRF, SQL Injection, 파일 취약점, SSRF, 모의 침투 분석을 바탕으로 고급 웹 취약점의 흐름을 넓게 정리하는 단계이다.</p>
+    <table>
+      <thead>
+        <tr><th>분류</th><th>핵심 내용</th><th>보안 관점</th><th>이번 주차 산출물</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>웹 애플리케이션 위험</td>
+          <td>접근 제어, 인증, 설정 오류, 취약한 구성 요소 등 서비스 전반의 구조적 위험</td>
+          <td>개별 버그보다 설계·권한·구성·의존성 관리까지 포함하여 점검</td>
+          <td>트렌드 대시보드, 취약점 분류표</td>
+        </tr>
+        <tr>
+          <td>API 보안</td>
+          <td>객체 단위 권한 검증, 인증, 속성 단위 권한 검증, 과도한 데이터 노출</td>
+          <td>프론트엔드가 숨긴 값보다 서버의 권한 검증이 기준</td>
+          <td>API 접근 제어 비교 실습</td>
+        </tr>
+        <tr>
+          <td>DOM/JavaScript 취약점</td>
+          <td>DOM Clobbering, Prototype Pollution, 안전하지 않은 객체 병합 및 DOM 참조</td>
+          <td>브라우저 내부 동작과 자바스크립트 객체 구조 이해 필요</td>
+          <td>DOM/Prototype 안전 비교 실습</td>
+        </tr>
+        <tr>
+          <td>요청 처리 구조</td>
+          <td>프록시, WAF, 웹 서버, 백엔드 서버 간 요청 해석 차이</td>
+          <td>단일 서버 코드뿐 아니라 인프라 계층의 요청 해석 일관성 확인</td>
+          <td>요청 처리 구조 비교 자료</td>
+        </tr>
+        <tr>
+          <td>AI·LLM 연계 웹 앱</td>
+          <td>프롬프트 인젝션, 불안전한 출력 처리, 공급망 위험 등 신규 애플리케이션 보안 영역</td>
+          <td>AI 기능도 입력·출력·권한·데이터 경계 검증이 필요</td>
+          <td>최신 트렌드 정리 노트</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>고급 주제별 학습 포인트</h2>
+    <div class="grid2">
+      <div class="kpi">
+        <strong>DOM Clobbering</strong>
+        <span class="badge">DOM</span><span class="badge">Client-side</span>
+        <p>HTML 요소의 id/name 속성이 전역 참조나 객체 참조에 영향을 주는 상황을 이해하고, 전역 변수 의존을 줄이는 안전한 DOM 접근 방식을 정리한다.</p>
+      </div>
+      <div class="kpi">
+        <strong>Prototype Pollution</strong>
+        <span class="badge">JavaScript</span><span class="badge">Object Merge</span>
+        <p>사용자 입력이 객체 병합 과정에 들어갈 때 위험 키를 어떻게 차단해야 하는지, 객체 생성과 병합을 어떻게 안전하게 설계해야 하는지 확인한다.</p>
+      </div>
+      <div class="kpi">
+        <strong>HTTP Request Smuggling</strong>
+        <span class="badge">Proxy</span><span class="badge">Request Parsing</span>
+        <p>프론트엔드 서버와 백엔드 서버가 요청 길이와 경계를 다르게 해석할 때 위험이 발생할 수 있음을 구조적으로 이해한다.</p>
+      </div>
+      <div class="kpi">
+        <strong>API Authorization</strong>
+        <span class="badge">BOLA</span><span class="badge">Access Control</span>
+        <p>API는 객체 식별자를 직접 다루는 경우가 많으므로, 모든 객체 조회·수정 요청에서 서버 측 권한 검증이 필요하다는 점을 정리한다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>14주차 결과 정리 기준</h2>
+    <ul>
+      <li>“최신 취약점 이름”을 나열하는 것보다, 어떤 구조적 원인 때문에 위험이 발생하는지 설명한다.</li>
+      <li>외부 사이트를 대상으로 실험하지 않고, 로컬 실습 자료와 문서 기반으로 안전하게 비교한다.</li>
+      <li>고급 취약점의 방어 원칙을 체크리스트 형태로 정리하여 최종 보고서에 활용한다.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

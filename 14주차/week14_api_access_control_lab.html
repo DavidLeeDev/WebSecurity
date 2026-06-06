@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>14주차 API 접근 제어 비교 실습</title>
+<style>
+:root {
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --line: #d9dee8;
+  --accent: #334155;
+  --soft: #eef2f7;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+header {
+  background: linear-gradient(135deg, #111827, #334155);
+  color: white;
+  padding: 34px 42px;
+}
+header h1 { margin: 0 0 8px; font-size: 28px; }
+header p { margin: 0; color: #dbeafe; }
+main { max-width: 1100px; margin: 28px auto; padding: 0 20px 40px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  margin: 18px 0;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.kpi {
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid #dbe2ec;
+}
+.kpi strong { display:block; font-size: 18px; margin-bottom: 6px; }
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 12px;
+  margin: 2px 4px 2px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 14px;
+}
+th, td {
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  vertical-align: top;
+}
+th { background: #f1f5f9; text-align: left; }
+pre, code {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 2px 5px;
+}
+pre { padding: 12px; overflow: auto; }
+button, input, select, textarea {
+  font: inherit;
+}
+button {
+  background: #334155;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+button.secondary { background: #64748b; }
+textarea, input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: white;
+}
+.result {
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  min-height: 60px;
+}
+.ok { color: #166534; font-weight: 600; }
+.warn { color: #92400e; font-weight: 600; }
+.block { color: #991b1b; font-weight: 600; }
+.small { color: var(--muted); font-size: 13px; }
+@media (max-width: 800px) {
+  .grid, .grid2 { grid-template-columns: 1fr; }
+  header { padding: 26px 24px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>API 접근 제어 비교 실습</h1>
+  <p>객체 단위 권한 검증이 있는 요청과 없는 요청을 로컬 화면에서 비교하는 안전한 실습 자료</p>
+</header>
+<main>
+  <section class="card">
+    <h2>실습 시나리오</h2>
+    <p>현재 로그인한 사용자는 <strong>user_id=1001</strong>이라고 가정한다. 서버가 요청된 객체의 소유자를 확인하지 않고 id만 신뢰하면 다른 사용자의 데이터에 접근하는 문제가 발생할 수 있다. 이 실습은 실제 서버 공격이 아니라, 권한 검증 로직의 차이를 화면에서 비교하는 시뮬레이션이다.</p>
+    <div class="grid2">
+      <div>
+        <label>요청할 프로필 ID</label>
+        <input id="targetId" value="1002">
+      </div>
+      <div>
+        <label>현재 로그인 사용자 ID</label>
+        <input id="currentId" value="1001">
+      </div>
+    </div>
+    <p>
+      <button onclick="unsafeRequest()">취약한 API 처리 시뮬레이션</button>
+      <button onclick="safeRequest()" class="secondary">안전한 API 처리 시뮬레이션</button>
+      <button onclick="resetLog()" class="secondary">로그 초기화</button>
+    </p>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>취약한 처리 결과</h2>
+      <div id="unsafeResult" class="result">아직 요청하지 않음</div>
+      <p class="small">서버가 <code>target_id</code>만 보고 데이터를 반환하는 상황을 가정한다.</p>
+    </div>
+    <div class="card">
+      <h2>안전한 처리 결과</h2>
+      <div id="safeResult" class="result">아직 요청하지 않음</div>
+      <p class="small">서버가 <code>current_user_id === target_owner_id</code>인지 검증하는 상황을 가정한다.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>요청 로그</h2>
+    <table>
+      <thead><tr><th>구분</th><th>요청</th><th>검증</th><th>결과</th></tr></thead>
+      <tbody id="logBody"></tbody>
+    </table>
+  </section>
+</main>
+<script>
+const sampleProfiles = {
+  "1001": { owner: "1001", name: "나의 프로필", email: "me@example.local" },
+  "1002": { owner: "1002", name: "다른 사용자 프로필", email: "other@example.local" }
+};
+function addLog(type, request, check, result) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td>${type}</td><td><code>${request}</code></td><td>${check}</td><td>${result}</td>`;
+  document.getElementById("logBody").prepend(tr);
+}
+function unsafeRequest() {
+  const targetId = document.getElementById("targetId").value.trim();
+  const currentId = document.getElementById("currentId").value.trim();
+  const data = sampleProfiles[targetId];
+  if (!data) {
+    document.getElementById("unsafeResult").innerHTML = '<span class="block">404: 대상 없음</span>';
+    addLog("취약", `GET /api/profile/${targetId}`, "소유자 검증 없음", "404");
+    return;
+  }
+  document.getElementById("unsafeResult").innerHTML = `<span class="warn">200 OK</span><br>현재 사용자 ${currentId}가 ${targetId} 데이터를 조회함<br><pre>${JSON.stringify(data, null, 2)}</pre>`;
+  addLog("취약", `GET /api/profile/${targetId}`, "소유자 검증 없음", "데이터 반환");
+}
+function safeRequest() {
+  const targetId = document.getElementById("targetId").value.trim();
+  const currentId = document.getElementById("currentId").value.trim();
+  const data = sampleProfiles[targetId];
+  if (!data) {
+    document.getElementById("safeResult").innerHTML = '<span class="block">404: 대상 없음</span>';
+    addLog("안전", `GET /api/profile/${targetId}`, "대상 존재 확인", "404");
+    return;
+  }
+  if (data.owner !== currentId) {
+    document.getElementById("safeResult").innerHTML = `<span class="block">403 Forbidden</span><br>현재 사용자 ${currentId}는 프로필 ${targetId}의 소유자가 아니므로 차단됨`;
+    addLog("안전", `GET /api/profile/${targetId}`, "소유자 일치 여부 검증", "403 차단");
+    return;
+  }
+  document.getElementById("safeResult").innerHTML = `<span class="ok">200 OK</span><br>본인 데이터만 반환<br><pre>${JSON.stringify(data, null, 2)}</pre>`;
+  addLog("안전", `GET /api/profile/${targetId}`, "소유자 일치 여부 검증", "데이터 반환");
+}
+function resetLog() {
+  document.getElementById("logBody").innerHTML = "";
+  document.getElementById("unsafeResult").innerHTML = "아직 요청하지 않음";
+  document.getElementById("safeResult").innerHTML = "아직 요청하지 않음";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>14주차 요청 처리 구조 이해</title>
+<style>
+:root {
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --line: #d9dee8;
+  --accent: #334155;
+  --soft: #eef2f7;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+header {
+  background: linear-gradient(135deg, #111827, #334155);
+  color: white;
+  padding: 34px 42px;
+}
+header h1 { margin: 0 0 8px; font-size: 28px; }
+header p { margin: 0; color: #dbeafe; }
+main { max-width: 1100px; margin: 28px auto; padding: 0 20px 40px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  margin: 18px 0;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.kpi {
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid #dbe2ec;
+}
+.kpi strong { display:block; font-size: 18px; margin-bottom: 6px; }
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 12px;
+  margin: 2px 4px 2px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 14px;
+}
+th, td {
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  vertical-align: top;
+}
+th { background: #f1f5f9; text-align: left; }
+pre, code {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 2px 5px;
+}
+pre { padding: 12px; overflow: auto; }
+button, input, select, textarea {
+  font: inherit;
+}
+button {
+  background: #334155;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+button.secondary { background: #64748b; }
+textarea, input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: white;
+}
+.result {
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  min-height: 60px;
+}
+.ok { color: #166534; font-weight: 600; }
+.warn { color: #92400e; font-weight: 600; }
+.block { color: #991b1b; font-weight: 600; }
+.small { color: var(--muted); font-size: 13px; }
+@media (max-width: 800px) {
+  .grid, .grid2 { grid-template-columns: 1fr; }
+  header { padding: 26px 24px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>HTTP 요청 처리 구조 이해</h1>
+  <p>프록시, WAF, 웹 서버, 백엔드가 요청을 같은 기준으로 해석해야 하는 이유를 정리한 자료</p>
+</header>
+<main>
+  <section class="card">
+    <h2>요청 처리 흐름</h2>
+    <div class="grid">
+      <div class="kpi"><strong>1. 브라우저</strong>사용자 요청 생성<br><span class="small">메서드, 경로, 헤더, 본문 포함</span></div>
+      <div class="kpi"><strong>2. 프록시/WAF</strong>요청 검사 및 전달<br><span class="small">정책 기반 필터링, 로깅</span></div>
+      <div class="kpi"><strong>3. 웹 서버</strong>요청 라우팅<br><span class="small">정적/동적 요청 분기</span></div>
+      <div class="kpi"><strong>4. 백엔드 앱</strong>업무 로직 처리<br><span class="small">인증·인가·입력 검증</span></div>
+      <div class="kpi"><strong>5. 데이터 계층</strong>DB·파일·외부 API 연동<br><span class="small">권한·쿼리·파일 정책</span></div>
+      <div class="kpi"><strong>6. 응답 생성</strong>헤더와 본문 반환<br><span class="small">보안 헤더·인코딩</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>고급 취약점 관점의 확인 항목</h2>
+    <table>
+      <thead><tr><th>확인 항목</th><th>왜 중요한가</th><th>안전한 점검 방향</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>요청 길이와 본문 해석</td>
+          <td>중간 장비와 백엔드가 요청 경계를 다르게 해석하면 요청 처리 혼선이 생길 수 있다.</td>
+          <td>프록시와 백엔드의 프로토콜 설정을 일관되게 유지하고 비정상 헤더를 차단한다.</td>
+        </tr>
+        <tr>
+          <td>보안 장비 의존도</td>
+          <td>WAF는 모든 업무 로직을 알 수 없으므로 권한 검증을 대신할 수 없다.</td>
+          <td>서버 코드에서 인증·인가·입력 검증을 반드시 수행한다.</td>
+        </tr>
+        <tr>
+          <td>로그와 증거 보존</td>
+          <td>고급 취약점은 단일 화면보다 요청 흐름과 로그 비교가 중요하다.</td>
+          <td>요청 ID, 사용자, 경로, 결과, 차단 사유를 기록한다.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

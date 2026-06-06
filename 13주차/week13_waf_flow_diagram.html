@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>13주차 WAF 및 계층적 방어 흐름도</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin:0; background:#eef2f7; color:#111827; }
+    header { padding: 32px 42px; background:#0f172a; color:#fff; }
+    main { padding: 32px 42px; }
+    .flow { display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; align-items: stretch; }
+    .box { background:#fff; border:1px solid #d1d5db; border-radius:18px; padding:20px; box-shadow:0 4px 14px rgba(0,0,0,.06); }
+    .arrow { display:flex; align-items:center; justify-content:center; font-size:30px; color:#475569; }
+    h2 { margin-top:0; font-size:18px; }
+    .note { margin-top:24px; background:#fffbeb; border:1px solid #fcd34d; padding:18px; border-radius:14px; line-height:1.7; }
+    ul { line-height:1.7; padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>WAF 및 계층적 방어 흐름도</h1>
+    <p>요청은 여러 방어 단계를 거치며, 각 단계는 서로 다른 역할을 담당한다.</p>
+  </header>
+  <main>
+    <div class="flow">
+      <div class="box"><h2>1. 브라우저</h2><ul><li>사용자 입력</li><li>쿠키 포함 요청</li><li>폼 제출</li></ul></div>
+      <div class="arrow">→</div>
+      <div class="box"><h2>2. WAF</h2><ul><li>기본 패턴 검사</li><li>비정상 요청 탐지</li><li>로그 기록</li></ul></div>
+      <div class="arrow">→</div>
+      <div class="box"><h2>3. 웹 애플리케이션</h2><ul><li>입력 정규화</li><li>권한 검증</li><li>업무 로직 처리</li></ul></div>
+    </div>
+    <div class="flow" style="margin-top:12px; grid-template-columns: repeat(5, minmax(0,1fr));">
+      <div class="box"><h2>4. 데이터 처리</h2><ul><li>파라미터 바인딩</li><li>파일 검증</li><li>오류 최소화</li></ul></div>
+      <div class="arrow">→</div>
+      <div class="box"><h2>5. 응답 생성</h2><ul><li>출력 인코딩</li><li>보안 헤더</li><li>민감 정보 제거</li></ul></div>
+      <div class="arrow">→</div>
+      <div class="box"><h2>6. 모니터링</h2><ul><li>로그 분석</li><li>오탐·미탐 조정</li><li>정책 개선</li></ul></div>
+    </div>
+    <div class="note">
+      <strong>정리:</strong> WAF는 중요한 보조 방어 수단이지만, 애플리케이션 내부의 입력 검증, 출력 처리, 인증·인가 검증, 안전한 데이터 처리를 대체하지 못한다. 따라서 여러 방어 계층을 함께 구성해야 한다.
+    </div>
+  </main>
+</body>
+</html>

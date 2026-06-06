@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12주차 실습 자료 - DreamCommunity 취약점 분석 대시보드</title>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; margin: 0; background:#f5f7fb; color:#1f2937; }
+header { background: linear-gradient(135deg,#1d4ed8,#0f766e); color:white; padding:32px 24px; }
+main { max-width: 1100px; margin: 24px auto; padding: 0 16px 40px; }
+.grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-top:20px; }
+.card { background:white; border-radius:14px; padding:18px; box-shadow:0 8px 24px rgba(15,23,42,.08); border:1px solid #e5e7eb; }
+.card h3 { margin-top:0; font-size:18px; }
+.badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+.high { background:#fee2e2; color:#991b1b; }
+.medium { background:#fef3c7; color:#92400e; }
+.low { background:#dcfce7; color:#166534; }
+section { margin-top:28px; }
+table { width:100%; border-collapse: collapse; background:white; border-radius:12px; overflow:hidden; box-shadow:0 8px 24px rgba(15,23,42,.06); }
+th, td { padding:12px 10px; border-bottom:1px solid #e5e7eb; vertical-align:top; text-align:left; font-size:14px; }
+th { background:#e0f2fe; }
+small.note { display:block; color:#475569; margin-top:8px; line-height:1.6; }
+ul { line-height:1.7; }
+.path { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+.step { background:white; border:1px solid #cbd5e1; border-radius:12px; padding:14px; min-width:180px; box-shadow:0 4px 10px rgba(15,23,42,.05); }
+.footer { color:#64748b; font-size:13px; margin-top:22px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DreamCommunity 가상 타깃 취약점 분석 대시보드</h1>
+  <p>12주차 모의 침투 실습 요약 · 승인된 가상 환경 기준 · 분석 및 검증 결과 정리</p>
+</header>
+<main>
+  <section>
+    <div class="grid">
+      <div class="card">
+        <h3>분석 대상</h3>
+        <p>커뮤니티형 웹 서비스</p>
+        <small class="note">핵심 기능: 로그인, 게시글 작성, 프로필 수정, 관리자 공지, 파일 업로드</small>
+      </div>
+      <div class="card">
+        <h3>주요 관찰 결과</h3>
+        <p>입력 검증, 인가 검증, 파일 처리, 민감정보 관리 구간에 위험 집중</p>
+      </div>
+      <div class="card">
+        <h3>우선 조치 항목</h3>
+        <p>권한 검증 강화, 저장/출력 처리 개선, 민감정보 분리, 업로드 정책 재정의</p>
+      </div>
+      <div class="card">
+        <h3>검증 범위</h3>
+        <p>가상 실습 환경 내 시나리오 기반 점검</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>핵심 취약점 후보 및 검증 요약</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>항목</th>
+          <th>관찰 지점</th>
+          <th>영향</th>
+          <th>우선순위</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>저장 데이터의 출력 처리 미흡</td>
+          <td>게시글/댓글 표시 구간</td>
+          <td>세션 악용, 사용자 화면 변조 가능성</td>
+          <td><span class="badge high">높음</span></td>
+        </tr>
+        <tr>
+          <td>인가 검증 미흡(IDOR 유형)</td>
+          <td>프로필 수정, 게시물 접근 경로</td>
+          <td>타 사용자 데이터 접근 또는 변경 가능성</td>
+          <td><span class="badge high">높음</span></td>
+        </tr>
+        <tr>
+          <td>하드코딩된 민감 정보</td>
+          <td>설정 파일/테스트 코드 흔적</td>
+          <td>내부 접근 정보 노출 위험</td>
+          <td><span class="badge high">높음</span></td>
+        </tr>
+        <tr>
+          <td>파일 업로드 검증 약화</td>
+          <td>업로드 확장자/저장 경로 처리</td>
+          <td>악성 파일 업로드 및 서버 노출 가능성</td>
+          <td><span class="badge medium">중간</span></td>
+        </tr>
+        <tr>
+          <td>인증 보호 정책 약화</td>
+          <td>로그인 시도 제한 / 비밀번호 정책</td>
+          <td>무차별 대입 및 크리덴셜 스터핑 위험</td>
+          <td><span class="badge medium">중간</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <small class="note">※ 본 자료는 실제 운영 서비스가 아닌 승인된 학습용 가상 환경을 대상으로 한 정리 자료입니다.</small>
+  </section>
+
+  <section>
+    <h2>위험 연결 경로(Attack Path) 개념 정리</h2>
+    <div class="path">
+      <div class="step"><strong>1단계</strong><br>공개 기능과 인증 흐름 파악</div>
+      <div class="step"><strong>2단계</strong><br>입력·출력·인가 지점 식별</div>
+      <div class="step"><strong>3단계</strong><br>취약점 후보 우선순위 정리</div>
+      <div class="step"><strong>4단계</strong><br>가상 환경에서 검증 및 영향 평가</div>
+      <div class="step"><strong>5단계</strong><br>증거 정리 및 개선 방향 제시</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>후속 개선 방향</h2>
+    <ul>
+      <li>출력 시 이스케이프 원칙 적용 및 위험한 렌더링 방식 제거</li>
+      <li>객체별 접근 권한을 서버 측에서 일관되게 검증</li>
+      <li>환경 변수/비밀 관리 체계로 민감 정보 분리</li>
+      <li>업로드 파일의 확장자, MIME, 저장 경로, 실행 권한 정책 재설계</li>
+      <li>로그인 시도 제한, 비밀번호 정책 강화, 이상 행위 탐지 로직 검토</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

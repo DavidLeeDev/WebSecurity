@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>13주차 로컬 필터 비교 실습</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f3f4f6; margin: 0; color: #111827; }
+    header { background: #1f2937; color: white; padding: 28px 40px; }
+    main { padding: 28px 40px; }
+    .panel { background: white; border: 1px solid #e5e7eb; border-radius: 16px; padding: 22px; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+    label { display: block; font-weight: 700; margin-bottom: 8px; }
+    textarea { width: 100%; min-height: 90px; font-size: 15px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; box-sizing: border-box; }
+    button { margin-top: 10px; padding: 10px 16px; border: none; border-radius: 10px; background: #2563eb; color: white; font-weight: 700; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+    .result { background: #f9fafb; border: 1px solid #d1d5db; border-radius: 12px; padding: 16px; min-height: 120px; }
+    .status { display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+    .allow { background: #dcfce7; color: #166534; }
+    .block { background: #fee2e2; color: #991b1b; }
+    code, pre { background: #f3f4f6; padding: 2px 5px; border-radius: 5px; }
+    pre { white-space: pre-wrap; line-height: 1.5; }
+    .small { color: #4b5563; font-size: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>13주차 로컬 실습: 단순 필터와 안전한 처리 비교</h1>
+    <p>실습용 금지어 <strong>forbidden</strong>을 기준으로 단순 필터와 정규화 기반 검증의 차이를 확인한다.</p>
+  </header>
+  <main>
+    <div class="panel">
+      <label for="input">입력값</label>
+      <textarea id="input">FORBIDDEN</textarea>
+      <button onclick="runCheck()">검사 실행</button>
+      <p class="small">이 예제는 방어자가 필터 설계의 한계를 이해하기 위한 로컬 교육용 예제이다. 실제 취약점 공격 코드를 포함하지 않는다.</p>
+    </div>
+
+    <div class="grid">
+      <div class="result">
+        <h2>1. 단순 필터 결과</h2>
+        <p id="simpleStatus" class="status"></p>
+        <p class="small">단순 필터는 입력값에 정확히 <code>forbidden</code>이 포함되어 있는지만 확인한다.</p>
+        <pre id="simpleDetail"></pre>
+      </div>
+      <div class="result">
+        <h2>2. 정규화 후 검증 결과</h2>
+        <p id="normStatus" class="status"></p>
+        <p class="small">정규화 검증은 대소문자와 공백 표현 차이를 일정하게 정리한 뒤 확인한다.</p>
+        <pre id="normDetail"></pre>
+      </div>
+      <div class="result">
+        <h2>3. 안전 출력 결과</h2>
+        <p class="small">아래 영역은 사용자의 입력을 HTML로 해석하지 않고 문자 데이터로 출력한다.</p>
+        <div id="safeOutput" style="border:1px dashed #9ca3af; padding:12px; border-radius:8px; background:white;"></div>
+      </div>
+      <div class="result">
+        <h2>4. 학습 포인트</h2>
+        <ul class="small">
+          <li>특정 문자열만 차단하는 방식은 안정적인 방어가 아니다.</li>
+          <li>입력값은 검증 전에 일관된 형태로 정규화해야 한다.</li>
+          <li>출력할 때는 브라우저가 입력을 코드로 해석하지 않도록 안전한 API를 사용해야 한다.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+  <script>
+    function normalizeValue(value) {
+      return value.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+    }
+
+    function runCheck() {
+      const raw = document.getElementById('input').value;
+      const simpleBlocked = raw.includes('forbidden');
+      const normalized = normalizeValue(raw);
+      const normBlocked = normalized.includes('forbidden');
+
+      const simpleStatus = document.getElementById('simpleStatus');
+      simpleStatus.textContent = simpleBlocked ? '차단' : '허용';
+      simpleStatus.className = 'status ' + (simpleBlocked ? 'block' : 'allow');
+      document.getElementById('simpleDetail').textContent = '검사 기준: 원문에 forbidden 포함 여부\n원문: ' + raw;
+
+      const normStatus = document.getElementById('normStatus');
+      normStatus.textContent = normBlocked ? '차단' : '허용';
+      normStatus.className = 'status ' + (normBlocked ? 'block' : 'allow');
+      document.getElementById('normDetail').textContent = '정규화 후 값: ' + normalized + '\n검사 기준: 정규화 후 forbidden 포함 여부';
+
+      const safeOutput = document.getElementById('safeOutput');
+      safeOutput.textContent = raw;
+    }
+    runCheck();
+  </script>
+</body>
+</html>

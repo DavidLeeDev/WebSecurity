@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>DreamCommunity 위협 모델링 보드</title>
+<style>
+body{font-family:Arial,sans-serif;margin:24px;background:#f7f9fc;color:#222}
+h1{color:#213b70}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:white;border:1px solid #d9e1f2;border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.high{border-left:6px solid #c83d3d}
+.medium{border-left:6px solid #d39b00}
+ul{padding-left:18px}
+</style>
+</head>
+<body>
+<h1>DreamCommunity 위협 모델링 보드</h1>
+<div class="grid">
+  <div class="card high"><h2>로그인</h2><ul><li>인증 우회 가능성</li><li>오류 메시지 과다 노출</li><li>세션 처리 확인 필요</li></ul></div>
+  <div class="card high"><h2>게시글 작성</h2><ul><li>저장형 XSS 가능성</li><li>권한 검증 누락 여부</li><li>출력 시 이스케이프 확인</li></ul></div>
+  <div class="card high"><h2>프로필 수정</h2><ul><li>CSRF 가능성</li><li>업로드 검증 필요</li><li>상태 변경 요청 보호 확인</li></ul></div>
+  <div class="card high"><h2>비밀번호 재설정</h2><ul><li>토큰 검증 구조 확인</li><li>만료 처리 여부</li><li>사용자 식별 오류 가능성</li></ul></div>
+  <div class="card high"><h2>관리자 공지</h2><ul><li>인가 검증 필수</li><li>권한 상승 가능성 검토</li><li>관리 기능 노출 범위 확인</li></ul></div>
+  <div class="card medium"><h2>회원가입/검색</h2><ul><li>입력 검증 누락</li><li>계정 열거 가능성</li><li>파라미터 처리 방식 확인</li></ul></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>14주차 DOM 참조 안전성 비교 실습</title>
+<style>
+:root {
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --line: #d9dee8;
+  --accent: #334155;
+  --soft: #eef2f7;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+header {
+  background: linear-gradient(135deg, #111827, #334155);
+  color: white;
+  padding: 34px 42px;
+}
+header h1 { margin: 0 0 8px; font-size: 28px; }
+header p { margin: 0; color: #dbeafe; }
+main { max-width: 1100px; margin: 28px auto; padding: 0 20px 40px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  margin: 18px 0;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.kpi {
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid #dbe2ec;
+}
+.kpi strong { display:block; font-size: 18px; margin-bottom: 6px; }
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 12px;
+  margin: 2px 4px 2px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 14px;
+}
+th, td {
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  vertical-align: top;
+}
+th { background: #f1f5f9; text-align: left; }
+pre, code {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 2px 5px;
+}
+pre { padding: 12px; overflow: auto; }
+button, input, select, textarea {
+  font: inherit;
+}
+button {
+  background: #334155;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+button.secondary { background: #64748b; }
+textarea, input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: white;
+}
+.result {
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  min-height: 60px;
+}
+.ok { color: #166534; font-weight: 600; }
+.warn { color: #92400e; font-weight: 600; }
+.block { color: #991b1b; font-weight: 600; }
+.small { color: var(--muted); font-size: 13px; }
+@media (max-width: 800px) {
+  .grid, .grid2 { grid-template-columns: 1fr; }
+  header { padding: 26px 24px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>DOM 참조 안전성 비교 실습</h1>
+  <p>전역 이름 의존 방식과 명시적 DOM 선택 방식의 차이를 비교하는 안전한 로컬 실습</p>
+</header>
+<main>
+  <section class="card">
+    <h2>실습 개념</h2>
+    <p>일부 브라우저 환경에서는 HTML 요소의 <code>id</code>나 <code>name</code>이 전역 속성처럼 참조되는 경우가 있다. 애플리케이션이 전역 이름에 의존하면 의도하지 않은 DOM 요소가 코드 흐름에 영향을 줄 수 있다. 이 자료는 공격 실행이 아니라, <strong>전역 참조 의존을 피해야 하는 이유</strong>를 보여주는 비교 실습이다.</p>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>사용자 입력 영역</h2>
+      <label>추가할 요소 id</label>
+      <input id="newId" value="config">
+      <label>표시할 텍스트</label>
+      <input id="newText" value="사용자가 만든 요소">
+      <p><button onclick="addElement()">요소 추가</button> <button class="secondary" onclick="clearElements()">초기화</button></p>
+      <div id="userArea" class="result">여기에 사용자가 만든 요소가 추가됩니다.</div>
+    </div>
+    <div class="card">
+      <h2>참조 방식 비교</h2>
+      <p><button onclick="compareLookup()">참조 비교 실행</button></p>
+      <div id="compareResult" class="result">아직 실행하지 않음</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>코드 비교</h2>
+    <table>
+      <thead><tr><th>방식</th><th>예시</th><th>보안상 해석</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>위험한 습관</td>
+          <td><code>window.config</code>처럼 전역 이름에 의존</td>
+          <td>DOM 요소의 id/name과 충돌해 의도하지 않은 객체가 참조될 수 있다.</td>
+        </tr>
+        <tr>
+          <td>안전한 습관</td>
+          <td><code>document.getElementById("app-config")</code>처럼 명시적으로 선택</td>
+          <td>선택 대상과 범위를 코드에서 분명히 하여 예측 가능성을 높인다.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+<script>
+const safeAppConfig = { apiBase: "/api/v1", debug: false };
+function addElement() {
+  const id = document.getElementById("newId").value.trim() || "config";
+  const text = document.getElementById("newText").value.trim() || "사용자 요소";
+  const box = document.createElement("div");
+  box.id = id;
+  box.textContent = `id="${id}" / ${text}`;
+  box.style.padding = "8px";
+  box.style.margin = "8px 0";
+  box.style.border = "1px dashed #94a3b8";
+  document.getElementById("userArea").appendChild(box);
+}
+function clearElements() {
+  document.getElementById("userArea").innerHTML = "여기에 사용자가 만든 요소가 추가됩니다.";
+  document.getElementById("compareResult").innerHTML = "아직 실행하지 않음";
+}
+function compareLookup() {
+  const maybeGlobal = window.config;
+  const safeValue = safeAppConfig;
+  const globalType = maybeGlobal ? Object.prototype.toString.call(maybeGlobal) : "undefined";
+  document.getElementById("compareResult").innerHTML =
+    `<strong>전역 이름 참조 결과:</strong> ${globalType}<br>` +
+    `<span class="warn">전역 이름에 의존하면 DOM 요소와 이름 충돌이 발생할 수 있다.</span><br><br>` +
+    `<strong>안전한 명시적 참조:</strong><pre>${JSON.stringify(safeValue, null, 2)}</pre>` +
+    `<span class="ok">애플리케이션 설정은 DOM 전역 이름이 아니라 명시적인 변수와 선택자를 사용한다.</span>`;
+}
+</script>
+</body>
+</html>
